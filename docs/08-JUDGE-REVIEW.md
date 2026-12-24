@@ -49,7 +49,7 @@ Review protocol: score against the five official Twilio Voice AI Hackathon crite
 
 - **Abu-side status: PASS** — code, tests, SDLC docs, deployment runbook, demo script, submission draft complete.
 - **Submission status: HELD** — do not submit until all three host-side gates are green:
-  1. Twilio account + Conversation Relay–capable number + promo credit/funds, deployed `wss://` host; `/health`, `/twiml`, signed `/status` verified.
+  1. Twilio account + Conversation Relay– or Agent Connect–capable number + any required promo credit/funds, deployed `wss://` host; `/health`, `/twiml`, signed `/status` verified.
   2. Real phone dial-in verified for ENGS-30 (88 GO), AUTH-209 (54 CAUTION), BILL-88 (14 BLOCK), barge-in, and DTMF `9`.
   3. Public YouTube demo <3 min with a live call in the first 10–15 seconds, plus Devpost submission with the dial-in number.
 

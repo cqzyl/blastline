@@ -2,7 +2,7 @@
 
 ## Prerequisites (host-owned identity actions)
 
-1. **Twilio account** — registered and verified by the host. Trial accounts cannot use Conversation Relay for arbitrary callers; apply for the hackathon promo credit ($25, deadline 2027-01-23 04:00 Beijing; holiday pause Dec 23 – Jan 4) or upgrade a funded account.
+1. **Twilio account** — registered and verified by the host. The official hackathon page states a trial account is free and that some functions require promotional credit; Conversation Relay / Agent Connect availability on a trial account must be verified live. Apply for any available promo credit or upgrade a funded account if needed.
 2. **Twilio phone number** with voice capability, pointing to the deployed `/twiml` webhook.
 3. **Public HTTPS host** for the Node server (WebSocket `wss://` upgrade must work).
 4. **Devpost account** for final submission.
