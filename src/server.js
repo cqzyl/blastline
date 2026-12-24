@@ -40,10 +40,19 @@ export function buildTwiML({ wsUrl, greeting = WELCOME }) {
 
 export function createServer(env = process.env) {
   const port = Number(env.PORT || 3000);
-  const host = env.HOST || '127.0.0.1';
+  // Bind all interfaces by default so PaaS/containers (Render, HF Spaces, Fly.io)
+  // can reach the process; set HOST=127.0.0.1 for local-only runs.
+  const host = env.HOST || '0.0.0.0';
   const devMode = env.DEV_MODE === '1';
   const authToken = env.TWILIO_AUTH_TOKEN || '';
-  const publicWsUrl = env.PUBLIC_WS_URL || `wss://${env.PUBLIC_HOST || 'example.com'}/ws`;
+  // Render injects RENDER_EXTERNAL_URL automatically (e.g. https://blastline.onrender.com).
+  // Derive the public wss:// endpoint from it so deployment needs zero manual URL config.
+  const externalHost = env.PUBLIC_HOST ||
+    (env.RENDER_EXTERNAL_URL ? new URL(env.RENDER_EXTERNAL_URL).host : '');
+  const publicWsUrl = env.PUBLIC_WS_URL || `wss://${externalHost || 'example.com'}/ws`;
+  const publicBaseUrl = env.PUBLIC_BASE_URL ||
+    env.RENDER_EXTERNAL_URL ||
+    `https://${externalHost || 'example.com'}`;
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
@@ -67,7 +76,7 @@ export function createServer(env = process.env) {
         if (!devMode && authToken) {
           const params = Object.fromEntries(new URLSearchParams(body).entries());
           const signature = req.headers['x-twilio-signature'];
-          const fullUrl = `${env.PUBLIC_BASE_URL || `https://${req.headers.host}`}/status`;
+          const fullUrl = `${publicBaseUrl}/status`;
           if (!validateTwilioSignature(fullUrl, params, signature, authToken)) {
             console.warn('[status] signature validation failed');
             res.writeHead(403, { 'Content-Type': 'text/plain' });

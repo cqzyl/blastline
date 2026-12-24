@@ -1,0 +1,25 @@
+# Render Blueprint - BlastLine free public wss:// host.
+# Import this repo in Render Dashboard -> New -> Blueprint.
+# RENDER_EXTERNAL_URL is injected by Render automatically; the app derives
+# wss://<host>/ws from it, so no manual URL configuration is needed.
+services:
+  - type: web
+    name: blastline
+    runtime: node
+    plan: free
+    region: singapore
+    branch: master
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      # Set after Twilio account exists; enables X-Twilio-Signature validation.
+      # Without it the app still boots but skips signature checks.
+      - key: TWILIO_AUTH_TOKEN
+        sync: false

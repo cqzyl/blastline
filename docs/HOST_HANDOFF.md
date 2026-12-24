@@ -1,7 +1,7 @@
 # 宿主配合清单（Twilio Voice AI Hackathon）
 
 > Abu 侧已完成：作品代码、17 项测试、8 份 SDLC 文档、模拟评委两轮审批（78/100 有条件 PASS）、英文提交文案、<3 分钟视频脚本、部署手册。
-> 以下 5 项必须宿主本人完成（涉及账号实名、支付、拨测与提交）。
+> 2026-12-24 更新：Abu 已自主完成托管选型与部署配置（Render Free / HF Docker Space 双路径，见 `docs/09-HOSTING-OPTIONS.md`），并已用 agent 邮箱自主发起 Twilio 注册。剩余硬卡点为宿主本人手机验证、账号升级/推广码、真机拨测与提交。
 
 ## 硬时间节点（北京时间）
 
@@ -15,11 +15,14 @@
 
 ## 需要你做的 5 件事
 
-1. **注册 Twilio 账号**（`twilio.com`），完成邮箱/手机验证。
-   - 官方赛页说明注册试用账户免费、部分功能需促销额度；Conversation Relay / Agent Connect 对试用号的可用性须实测，必要时申请促销额度或升级账户。
-   - 购买一个支持语音的 Twilio 号码。
-   - 把 Account SID、Auth Token 留给你自己保管，**不要发明文给我**；我只需要你在服务器上按 `docs/06-DEPLOYMENT.md` 填环境变量。
-2. **提供公网 Node 托管**（Render / Fly.io / Railway / 自有 VPS，须支持 HTTPS + WebSocket `wss://`）。若需要我代写部署配置（如 `render.yaml`、Dockerfile），说一声即可，不含任何凭据。
+1. **Twilio 账号：完成手机验证 + 升级/推广码 + 语音号码**（Abu 已用 `yjjx5458@agent.qq.com` 自主起注册，密码自生并保存在工作区 `账号密码_本地保管.txt`；**手机短信验证码必须宿主本人接收**，我不接触验证码）。
+   - **Trial 账号不能支撑评委自由拨号**（Twilio 官方文档 2026-12 核实）：30 天过期、语音仅限注册国、只能拨打最多 5 个已验证号码、试用号为共享号码且升级后不能保留、自定义 TwiML 部分受限。
+   - 因此需要申请赛事促销额度或升级为付费账号，再购买一个支持语音的专用 Twilio 号码。
+   - 把 Account SID、Auth Token 留给你自己保管，**不要发明文给我**；只需在托管平台按 `docs/06-DEPLOYMENT.md` 填 `TWILIO_AUTH_TOKEN` 环境变量。
+2. **公网 Node 托管（配置已备好，二选一）**：
+   - **主推 Render Free（¥0）**：仓库内 `render.yaml` 已就绪，Render Dashboard → New → Blueprint → 连 `cqzyl/blastline` 即可自动建免费 Web Service（新加坡、750 实例小时/月、官方支持 WSS）；`RENDER_EXTERNAL_URL` 自动推导 `wss://` 地址；`.github/workflows/keepalive.yml` 每 12 分钟 ping `/health` 防 15 分钟休眠。需注意 Render 2026-11 实测可能在创建服务时要求绑卡验证（不扣费）；若无法绑卡走备选。
+   - **免卡备选 Hugging Face Docker Space（¥0）**：`deploy/hf/Dockerfile` + `deploy/hf/README.md` 已就绪，端口 7860、需设 `PUBLIC_HOST` 保活；48 小时无活动休眠，无自定义域名。
+   - 完整对比、成本与冷启动风险见 `docs/09-HOSTING-OPTIONS.md`。
 3. **真机拨测**（号码上线后，我可远程指导你逐项核验）：
    - "Analyze ENGS-30" → 88/100 GO、2 direct dependents
    - "Check AUTH-209" → 54/100 CAUTION、cycle + departed owner

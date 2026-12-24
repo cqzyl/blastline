@@ -1,0 +1,24 @@
+name: Keep BlastLine awake
+
+# Render Free spins down after 15 minutes without inbound traffic; a cold
+# start takes ~1 minute and would break a judge's call. Ping every 12 minutes
+# to keep the wss:// endpoint warm. Free for public GitHub repositories.
+on:
+  schedule:
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Warm /health
+        env:
+          HEALTH_URL: ${{ vars.BLASTLINE_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "BLASTLINE_HEALTH_URL repo variable not set; skipping."
+            exit 0
+          fi
+          curl -fsS --max-time 30 "$HEALTH_URL" || echo "warmup failed; Render will retry on next ping"

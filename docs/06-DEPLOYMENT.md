@@ -19,7 +19,9 @@ TWILIO_AUTH_TOKEN=<from Twilio console> \
 node src/server.js
 ```
 
-Recommended host: any Node 20+ container host with public HTTPS and WebSocket support (Render, Fly.io, Railway, or a VPS behind TLS termination). Set the health check to `GET /health`.
+Recommended host: **Render Free** via the included `render.yaml` Blueprint (¥0, official WSS support, 750 instance-hours/month), with **Hugging Face Docker Space** (`deploy/hf/`) as a zero-card fallback. Full 2026-12 first-party comparison, cold-start mitigation, and keepalive setup: `docs/09-HOSTING-OPTIONS.md`. Set the health check to `GET /health`.
+
+Quick start on Render: New → Blueprint → connect `cqzyl/blastline` → Free plan in Singapore. `RENDER_EXTERNAL_URL` is injected automatically; `src/server.js` derives `PUBLIC_WS_URL` from it. Add `TWILIO_AUTH_TOKEN` as a secret, and set GitHub Actions variable `BLASTLINE_HEALTH_URL` to keep the free service warm (12-minute ping).
 
 ### Twilio console configuration
 

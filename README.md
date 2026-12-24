@@ -64,7 +64,7 @@ pnpm simulate -- --script ENGS-30   # text-mode call simulator
 pnpm dev               # local server on http://127.0.0.1:3000
 ```
 
-For a real phone call, see [`docs/06-DEPLOYMENT.md`](docs/06-DEPLOYMENT.md): set `PUBLIC_WS_URL` to your `wss://` endpoint, `TWILIO_AUTH_TOKEN` for signature verification, point your Twilio number's voice webhook at `https://<host>/twiml`, and keep `PORT`/`HOST` configured for your host.
+For a real phone call, see [`docs/06-DEPLOYMENT.md`](docs/06-DEPLOYMENT.md) and [`docs/09-HOSTING-OPTIONS.md`](docs/09-HOSTING-OPTIONS.md). Free public hosting is one-click via the included `render.yaml` Blueprint (Render Free, ¥0, official WSS support, `RENDER_EXTERNAL_URL` auto-detected), with a zero-card Hugging Face Docker Space fallback in `deploy/hf/`. Set `TWILIO_AUTH_TOKEN` for `X-Twilio-Signature` verification and point your Twilio number's voice webhook at `https://<host>/twiml`.
 
 ## Repository layout
 
@@ -90,6 +90,7 @@ For a real phone call, see [`docs/06-DEPLOYMENT.md`](docs/06-DEPLOYMENT.md): set
 - [`docs/06-DEPLOYMENT.md`](docs/06-DEPLOYMENT.md) · Twilio deployment runbook
 - [`docs/07-DELIVERY.md`](docs/07-DELIVERY.md) · Demo script, submission checklist
 - [`docs/08-JUDGE-REVIEW.md`](docs/08-JUDGE-REVIEW.md) · Simulated judge review against all 5 criteria
+- [`docs/09-HOSTING-OPTIONS.md`](docs/09-HOSTING-OPTIONS.md) · Free / low-cost public `wss://` hosting comparison & deploy steps
 - [`docs/DEVPOST_DRAFT.md`](docs/DEVPOST_DRAFT.md) · English submission copy
 - [`docs/HOST_HANDOFF.md`](docs/HOST_HANDOFF.md) · Host-only identity/account actions (中文)
 
