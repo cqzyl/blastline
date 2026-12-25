@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-25
+
+- Fix cycle detection in `src/engine.js`: replace BFS depth-based back-edge heuristic with gray/black DFS ancestor-edge detection plus canonical cycle deduplication. Cross-branch edges in an acyclic DAG no longer produce false cycles (e.g. `ENG-1→ENG-2, ENG-1→ENG-3, ENG-2→ENG-3` now yields `cycles: []`, 88 GO instead of 76 CAUTION).
+- List every detected cycle in `reasons` instead of only the first.
+- Add 2 regression tests (cross-branch DAG, multiple independent cycles); full suite 19/19 PASS. Built-in scenario scores unchanged.
+
 ## 1.0.1 — 2026-12-24
 
 - Bind `0.0.0.0` by default for PaaS/container hosting; derive `PUBLIC_WS_URL` from Render's `RENDER_EXTERNAL_URL` automatically.

@@ -1,12 +1,12 @@
 # 05 · Test Report
 
-**Date**: 2026-12-24 · **Command**: `pnpm test` (`node --test test/*.test.js`) · **Result**: 17/17 pass, 0 fail, ~0.72 s.
+**Date**: 2026-12-25 (v1.0.2 regression pass) · **Command**: `npm test` (`node --test test/*.test.js`) · **Result**: 19/19 pass, 0 fail, ~0.71 s.
 
 ## Coverage by file
 
 | File | Tests | What is verified |
 |---|---|---|
-| `test/engine.test.js` | 6 | Key normalization (incl. spelled-out prefixes), spoken key extraction (compact, spelled, number words), deterministic scores for all 4 scenarios with repeatability, not-found handling, verdict-first TTS-safe briefing, follow-up facts |
+| `test/engine.test.js` | 8 | Key normalization (incl. spelled-out prefixes), spoken key extraction (compact, spelled, number words), deterministic scores for all 4 scenarios with repeatability, not-found handling, cross-branch DAG without false cycles, multiple independent cycles all reported in `reasons`, verdict-first TTS-safe briefing, follow-up facts |
 | `test/dialogue.test.js` | 5 | Intent classification (analysis, follow-ups, DTMF, goodbye, examples), full multi-turn conversation, follow-up before analysis, token chunking (`last` on final chunk only), speech sanitization and interrupt state |
 | `test/relay.test.js` | 5 | Conversation Relay call flow and valid streamed `text` schema, interim prompt ignoring + interrupt cancellation + `preemptible`, DTMF shortcut and `end` message, HMAC-SHA1 signature validation, TwiML schema |
 | `test/server.test.js` | 1 | HTTP `/health`, `/twiml` via GET and POST, `/status` signature enforcement (403 on unsigned) |

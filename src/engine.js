@@ -139,9 +139,8 @@ export function analyzeBlastRadius(graph, rootKey) {
     adjacency.get(from).push(to);
   }
 
-  // BFS from root, tracking parent links for deterministic cycle reconstruction.
+  // BFS from root for deterministic depth assignment.
   const visited = new Map(); // key -> depth
-  const parent = new Map(); // key -> parentKey
   const cycles = [];
   const queue = [root];
   visited.set(root, 0);
@@ -151,27 +150,43 @@ export function analyzeBlastRadius(graph, rootKey) {
     for (const next of adjacency.get(current) || []) {
       if (visited.has(next)) continue;
       visited.set(next, visited.get(current) + 1);
-      parent.set(next, current);
       queue.push(next);
     }
   }
 
-  // A back edge to a node at equal or smaller depth indicates a cycle.
-  const pathTo = (node) => {
-    const chain = [node];
-    let cur = node;
-    while (parent.has(cur)) {
-      cur = parent.get(cur);
-      chain.unshift(cur);
-    }
-    return chain;
+  // Detect real cycles with DFS over the reachable subgraph: an edge is a cycle
+  // only when its target is an ancestor on the current DFS path (gray/black DFS).
+  // Cross-branch edges in a DAG are never treated as cycles.
+  const state = new Map(); // key -> 1 (on DFS stack), 2 (fully explored)
+  const stack = [];
+  const seenCycles = new Set();
+  const canonicalCycle = (path) => {
+    const nodes = path.slice(0, -1); // path ends with the repeated ancestor
+    let min = 0;
+    for (let i = 1; i < nodes.length; i++) if (nodes[i] < nodes[min]) min = i;
+    const rotated = [...nodes.slice(min), ...nodes.slice(0, min)];
+    return [...rotated, rotated[0]];
   };
-  for (const [u, depthU] of visited.entries()) {
-    for (const v of adjacency.get(u) || []) {
-      if (!visited.has(v) || visited.get(v) > depthU) continue;
-      const cycle = [...pathTo(u), v];
-      if (!cycles.some((c) => c.join('>') === cycle.join('>'))) cycles.push(cycle);
+  const dfs = (node) => {
+    state.set(node, 1);
+    stack.push(node);
+    for (const next of adjacency.get(node) || []) {
+      if (state.get(next) === 1) {
+        const cycle = canonicalCycle([...stack.slice(stack.indexOf(next)), next]);
+        const sig = cycle.join('>');
+        if (!seenCycles.has(sig)) {
+          seenCycles.add(sig);
+          cycles.push(cycle);
+        }
+      } else if (!state.has(next)) {
+        dfs(next);
+      }
     }
+    stack.pop();
+    state.set(node, 2);
+  };
+  for (const key of [...visited.keys()].sort()) {
+    if (!state.has(key)) dfs(key);
   }
 
   const dependents = [...visited.entries()]
@@ -200,7 +215,7 @@ export function analyzeBlastRadius(graph, rootKey) {
     const w = dep.depth === 1 ? WEIGHTS.depth1 : dep.depth === 2 ? WEIGHTS.depth2 : WEIGHTS.depthDeep;
     deduct(w, `${dep.key} (depth ${dep.depth})`);
   }
-  deduct(cycles.length * WEIGHTS.cycle, cycles.length ? `cyclic dependency: ${cycles[0].join(' > ')}` : '');
+  deduct(cycles.length * WEIGHTS.cycle, cycles.length ? `cyclic dependency: ${cycles.map((c) => c.join(' > ')).join('; ')}` : '');
   deduct(orphanOwners.length * WEIGHTS.orphan, orphanOwners.length ? `departed or unassigned owner: ${orphanOwners.join(', ')}` : '');
   deduct(missingAdr.length * WEIGHTS.depth1MissingAdr, missingAdr.length ? `missing ADR: ${missingAdr.join(', ')}` : '');
   deduct(bugs.length * WEIGHTS.depth1Bug, bugs.length ? `open bug downstream: ${bugs.join(', ')}` : '');

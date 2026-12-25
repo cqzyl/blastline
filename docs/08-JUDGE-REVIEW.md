@@ -30,6 +30,7 @@ Review protocol: score against the five official Twilio Voice AI Hackathon crite
 | D2 | `/twiml` accepts GET and POST | `test/server.test.js` |
 | D3 | `normalizeKey()` supports spelled-out prefixes | `test/engine.test.js` |
 | — | Added HTTP endpoint integration test; total 17/17 tests passing | `pnpm test` |
+| 2026-12-25 | v1.0.2 cycle-detection fix (gray/black DFS); 2 regression tests added; total 19/19 tests passing, built-in scenario scores unchanged | `npm test` |
 
 **Honest disclosure**: B1–B3 are host-owned identity/account actions and cannot be closed by Abu. They are not claimed as done.
 
@@ -39,7 +40,7 @@ Review protocol: score against the five official Twilio Voice AI Hackathon crite
 
 | Criterion | Score | Rationale |
 |---|---|---|
-| Technological Implementation | 18/20 | Non-trivial Conversation Relay implementation, signed WSS + status callbacks, generation-cancelled streaming, interrupt recovery, fact-checked optional LLM, 17 tests. −2: live Twilio network path unverified. |
+| Technological Implementation | 18/20 | Non-trivial Conversation Relay implementation, signed WSS + status callbacks, generation-cancelled streaming, interrupt recovery, fact-checked optional LLM, 19 tests. −2: live Twilio network path unverified. |
 | Design | 17/20 | Verdict-first briefings, ~15–20 s turns, spoken key parsing, DTMF shortcuts, barge-in, TTS hygiene. −3: live latency and real STT accuracy unmeasured. |
 | Potential Impact | 15/20 | Clear hands-free release-safety workflow for EMs/on-call engineers, reproducible scoring. −5: built-in scenarios only; live Jira graph adapter is an interface, not shipped. |
 | Innovation / Idea | 18/20 | Deterministic dependency reasoning delivered by phone, with a guarded LLM polish layer — not a standard FAQ bot. |
